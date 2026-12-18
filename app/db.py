@@ -1,5 +1,7 @@
 import os
+
 import pymysql
+
 
 def get_db_connection():
     return pymysql.connect(
