@@ -1,0 +1,60 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: opsdesk
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: opsdesk
+  template:
+    metadata:
+      labels:
+        app: opsdesk
+    spec:
+      automountServiceAccountToken: false
+      imagePullSecrets:
+        - name: ecr-login
+      containers:
+        - name: opsdesk
+          image: IMAGE_PLACEHOLDER
+          envFrom:
+            - secretRef:
+                name: opsdesk-db
+          ports:
+            - containerPort: 5000
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop: ["ALL"]
+          readinessProbe:
+            httpGet:
+              path: /
+              port: 5000
+            periodSeconds: 20
+            timeoutSeconds: 5
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: 5000
+            initialDelaySeconds: 15
+          volumeMounts:
+            - name: ca
+              mountPath: /etc/ssl/certs/rds-global-bundle.pem
+              subPath: rds-global-bundle.pem
+              readOnly: true
+      volumes:
+        - name: ca
+          configMap:
+            name: rds-ca
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: opsdesk
+spec:
+  selector:
+    app: opsdesk
+  ports:
+    - port: 80
+      targetPort: 5000

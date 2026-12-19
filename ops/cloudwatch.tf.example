@@ -1,0 +1,17 @@
+resource "aws_cloudwatch_dashboard" "opsdesk" {
+  dashboard_name = "OpsDesk"
+  dashboard_body = jsonencode({
+    widgets = [
+      for i, item in [
+        ["AWS/EC2", "CPUUtilization", "InstanceId", aws_instance.app.id],
+        ["AWS/RDS", "DatabaseConnections", "DBInstanceIdentifier", aws_db_instance.main.identifier]
+      ] : {
+        type = "metric", x = i * 12, y = 0, width = 12, height = 6
+        properties = {
+          metrics = [item], region = "us-west-2", period = 300, stat = "Average"
+          view = "timeSeries", title = item[1]
+        }
+      }
+    ]
+  })
+}
