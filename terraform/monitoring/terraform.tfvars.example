@@ -1,0 +1,6 @@
+instances = {
+  DevOps = "your-devops-instance-id"
+  Master = "your-master-instance-id"
+  Worker = "your-worker-instance-id"
+  App    = "your-app-instance-id"
+}
