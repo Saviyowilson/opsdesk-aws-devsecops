@@ -43,7 +43,12 @@ resource "aws_db_instance" "main" {
   }
 }
 
-# Permission to retrieve database credentials
+# Retrieve existing application secret metadata
+data "aws_secretsmanager_secret" "app_db" {
+  name = "opsdesk/app/database"
+}
+
+# Allow application EC2 to retrieve application credentials
 resource "aws_iam_role_policy" "db_secret" {
   name = "${var.project_name}-db-secret-access"
   role = aws_iam_role.app.name
@@ -54,7 +59,7 @@ resource "aws_iam_role_policy" "db_secret" {
       {
         Effect   = "Allow"
         Action   = "secretsmanager:GetSecretValue"
-        Resource = aws_db_instance.main.master_user_secret[0].secret_arn
+        Resource = data.aws_secretsmanager_secret.app_db.arn
       }
     ]
   })
